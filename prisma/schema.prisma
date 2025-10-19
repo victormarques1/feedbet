@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Sheet {
+  id        String     @id @default(uuid())
+  name      String
+  month     SheetMonth
+  sport     SheetSport
+  userId    String
+  // user      User        @relation(fields: [userId], references: [id])
+  bets      Bet[]
+  stats     Stats?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Bet {
+  id          String    @id @default(uuid())
+  sheetId     String
+  sheet       Sheet     @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  date        DateTime
+  competition String
+  homeTeam    String
+  awayTeam    String
+  athlete     String?
+  market      String
+  stake       Decimal   @db.Decimal(10, 2)
+  odd         Decimal   @db.Decimal(5, 2)
+  result      BetResult
+  profit      Decimal   @db.Decimal(10, 2)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Stats {
+  id         String   @id @default(uuid())
+  sheetId    String   @unique
+  sheet      Sheet    @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  totalBets  Int
+  totalStake Decimal  @db.Decimal(10, 2)
+  greenBets  Int
+  redBets    Int
+  voidBets   Int
+  roi        Decimal  @db.Decimal(5, 2)
+  profit     Decimal  @db.Decimal(10, 2)
+  updatedAt  DateTime @updatedAt
+}
+
+// ======================
+// ENUMS
+// ======================
+
+enum SheetSport {
+  SOCCER
+  BASKETBALL
+}
+
+enum SheetMonth {
+  JANUARY
+  FEBRUARY
+  MARCH
+  APRIL
+  MAY
+  JUNE
+  JULY
+  AUGUST
+  SEPTEMBER
+  OCTOBER
+  NOVEMBER
+  DECEMBER
+}
+
+enum BetResult {
+  GREEN
+  RED
+  VOID
+}
