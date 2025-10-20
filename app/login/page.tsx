@@ -1,8 +1,24 @@
-import Image from "next/image";
-import { Button } from "../_components/ui/button";
-import { LogInIcon } from "lucide-react";
+'use client'
+
+import Image from "next/image"
+import { Button } from "../_components/ui/button"
+import { LogInIcon } from "lucide-react"
+import { signIn, useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 
 const LoginPage = () => {
+    const { data: session } = useSession()
+    const router = useRouter()
+
+    if (session) {
+        router.push("/dashboard")
+        return (
+            <div className="flex h-screen items-center justify-center text-muted-foreground">
+                Redirecionando...
+            </div>
+        );
+    }
+
     return (
         <div className="grid h-full md:grid-cols-2">
             <div className="mx-auto flex h-full max-w-[600px] flex-col justify-center p-8">
@@ -12,9 +28,9 @@ const LoginPage = () => {
                     A Feedbet é uma plataforma de gestão de apostas esportivas que
                     utiliza IA para monitorar seus resultados, facilitando o controle de seus investimentos.
                 </p>
-                <Button variant="outline">
+                <Button variant="outline" onClick={() => signIn("google", { callbackUrl: "/dashboard" })}>
                     <LogInIcon className="mr-2" />
-                    Fazer login ou criar conta
+                    Fazer login com Google
                 </Button>
             </div>
 
@@ -26,4 +42,4 @@ const LoginPage = () => {
     )
 }
 
-export default LoginPage;
+export default LoginPage
