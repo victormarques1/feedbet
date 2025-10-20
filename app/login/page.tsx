@@ -2,7 +2,6 @@
 
 import Image from "next/image"
 import { Button } from "../_components/ui/button"
-import { LogInIcon } from "lucide-react"
 import { signIn, useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 
@@ -29,8 +28,8 @@ const LoginPage = () => {
                     utiliza IA para monitorar seus resultados, facilitando o controle de seus investimentos.
                 </p>
                 <Button variant="outline" onClick={() => signIn("google", { callbackUrl: "/dashboard" })}>
-                    <LogInIcon className="mr-2" />
-                    Fazer login com Google
+                    <Image src="/google-icon.svg" alt="Google icon" width={20} height={20} />
+                    Entrar com Google
                 </Button>
             </div>
 
