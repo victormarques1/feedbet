@@ -59,7 +59,7 @@ const Navbar = () => {
                     </Sheet>
                 </div>
 
-                <Image src="/feedbet-logo.svg" alt="Feedbet Logo" width={160} height={39} />
+                <Image src="/feedbet-logo.svg" alt="Feedbet Logo" width={179} height={39} />
 
                 <div className="hidden md:flex">
                     <NavigationMenu>
@@ -68,7 +68,7 @@ const Navbar = () => {
                                 <NavigationMenuItem key={link.href}>
                                     <Link
                                         href={link.href}
-                                        className={`px-5 text-sm ${pathname === link.href ? 'text-primary' : 'text-muted-foreground hover:text-white'
+                                        className={`px-6 text-sm font-semibold ${pathname === link.href ? 'text-primary' : 'text-muted-foreground hover:text-white'
                                             }`}
                                     >
                                         {link.label}
@@ -88,7 +88,7 @@ const Navbar = () => {
                                 <AvatarImage src={session?.user?.image ?? ''} />
                                 <AvatarFallback>{session?.user?.name?.[0] ?? 'U'}</AvatarFallback>
                             </Avatar>
-                            <span className="hidden text-sm font-medium md:inline">Victor Marques</span>
+                            <span className="hidden md:inline">Victor Marques</span>
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
