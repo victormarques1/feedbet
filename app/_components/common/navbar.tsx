@@ -26,7 +26,7 @@ const Navbar = () => {
 
     const links = [
         { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Planilhas', href: '/planilhas' },
+        { label: 'Planilhas', href: '/sheets' },
         { label: 'Assinatura', href: '/assinatura' },
     ]
 
