@@ -3,6 +3,7 @@ import { Mulish } from "next/font/google";
 
 import "./globals.css";
 import AuthProvider from "./_providers/session-provider";
+import { Toaster } from "./_components/ui/sonner";
 
 const mulish = Mulish({
   subsets: ["latin-ext"]
@@ -25,6 +26,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           {children}
+          <Toaster position="top-center" richColors />
         </AuthProvider>
       </body>
     </html>

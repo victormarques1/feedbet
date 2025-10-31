@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 const LoginPage = () => {
     const { data: session } = useSession()
     const router = useRouter()
+    console.log(session)
 
     if (session) {
         router.push("/dashboard")
