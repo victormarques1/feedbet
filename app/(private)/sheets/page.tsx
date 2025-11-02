@@ -3,12 +3,8 @@ import AddSheetButton from "./_components/add-sheet-button";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/_lib/auth";
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/_components/ui/card";
-import { Badge } from "@/app/_components/ui/badge";
-import { Calendar, TrendingUp } from "lucide-react";
-import { getBadgeVariant, getHoverBorderColor, translateMonth, translateSport } from "@/app/_lib/utils";
-import Link from "next/link";
-import EditSheetButton from "./_components/edit-sheet-button";
+import { Card, CardContent } from "@/app/_components/ui/card";
+import SheetCard from "./_components/sheet-card";
 
 const SheetsPage = async () => {
     const session = await getServerSession(authOptions);
@@ -43,41 +39,7 @@ const SheetsPage = async () => {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {sheets.map(sheet => (
-                        <Card
-                            key={sheet.id}
-                            className={`${getHoverBorderColor(sheet.sport)} transition-colors h-full group`}
-                        >
-                            <CardHeader>
-                                <div className="flex items-start justify-between">
-                                    <Link href={`/sheets/${sheet.id}`} className="space-y-1 flex-1 cursor-pointer">
-                                        <CardTitle className="text-xl">
-                                            {sheet.name}
-                                        </CardTitle>
-                                        <CardDescription className="flex items-center gap-2">
-                                            <Calendar className="h-3 w-3" />
-                                            {translateMonth(sheet.month)}
-                                        </CardDescription>
-                                    </Link>
-                                    <div className="flex items-center gap-2">
-                                        <Badge variant={getBadgeVariant(sheet.sport)}>
-                                            {translateSport(sheet.sport)}
-                                        </Badge>
-                                        <EditSheetButton sheet={sheet} />
-                                    </div>
-                                </div>
-                            </CardHeader>
-                            <Link href={`/sheets/${sheet.id}`}>
-                                <CardContent className="cursor-pointer">
-                                    <div className="flex items-center justify-between text-sm">
-                                        <span className="text-muted-foreground">Total de apostas</span>
-                                        <span className="font-semibold flex items-center gap-1">
-                                            <TrendingUp className="h-4 w-4 text-primary" />
-                                            {sheet._count.bets}
-                                        </span>
-                                    </div>
-                                </CardContent>
-                            </Link>
-                        </Card>
+                        <SheetCard key={sheet.id} sheet={sheet} />
                     ))}
                 </div>
             )}
