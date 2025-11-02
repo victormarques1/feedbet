@@ -12,8 +12,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BetResult } from "@prisma/client";
 import { toast } from "sonner";
-import { useMemo } from "react";
-import { addBet } from "@/app/_actions/add-bet";
+import { useEffect, useMemo } from "react";
+import { upsertBet } from "@/app/_actions/upsert-bet";
 import { CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -23,10 +23,22 @@ interface UpsertBetSheetProps {
     isOpen: boolean;
     setIsOpen: (isOpen: boolean) => void;
     sheetId: string;
-    defaultValues?: FormSchema;
+    defaultValues?: {
+        id: string;
+        date: Date;
+        competition: string;
+        homeTeam: string;
+        awayTeam: string;
+        athlete?: string;
+        market: string;
+        stake: number;
+        odd: number;
+        result: BetResult;
+    };
 }
 
-const formSchema = z.object({
+const upsertBetSchema = z.object({
+    id: z.string().uuid().optional(),
     date: z.date({
         error: "Informe a data da aposta",
     }),
@@ -50,16 +62,17 @@ const formSchema = z.object({
     }),
 });
 
-type FormSchema = z.infer<typeof formSchema>
+type FormSchema = z.infer<typeof upsertBetSchema>
 
 const calculateProfit = (stake: string, odd: string, result: BetResult): number => {
+    const stakeValue = Number(stake);
     const oddValue = Number(odd);
 
     switch (result) {
         case BetResult.GREEN:
-            return oddValue - 1;
+            return stakeValue * (oddValue - 1);
         case BetResult.RED:
-            return -1;
+            return -stakeValue;
         case BetResult.VOID:
             return 0;
         default:
@@ -67,10 +80,21 @@ const calculateProfit = (stake: string, odd: string, result: BetResult): number 
     }
 }
 
-const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId }: UpsertBetSheetProps) => {
+const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId, defaultValues }: UpsertBetSheetProps) => {
     const form = useForm<FormSchema>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
+        resolver: zodResolver(upsertBetSchema),
+        defaultValues: defaultValues ? {
+            id: defaultValues.id,
+            date: defaultValues.date,
+            competition: defaultValues.competition,
+            homeTeam: defaultValues.homeTeam,
+            awayTeam: defaultValues.awayTeam,
+            athlete: defaultValues.athlete || "",
+            market: defaultValues.market,
+            stake: defaultValues.stake.toString(),
+            odd: defaultValues.odd.toString(),
+            result: defaultValues.result,
+        } : {
             date: new Date(),
             competition: "",
             homeTeam: "",
@@ -82,6 +106,23 @@ const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId }: UpsertBetSheetProps) => 
             result: undefined,
         },
     })
+
+    useEffect(() => {
+        if (defaultValues) {
+            form.reset({
+                id: defaultValues.id,
+                date: defaultValues.date,
+                competition: defaultValues.competition,
+                homeTeam: defaultValues.homeTeam,
+                awayTeam: defaultValues.awayTeam,
+                athlete: defaultValues.athlete || "",
+                market: defaultValues.market,
+                stake: defaultValues.stake.toString(),
+                odd: defaultValues.odd.toString(),
+                result: defaultValues.result,
+            });
+        }
+    }, [defaultValues, form]);
 
     const stake = form.watch("stake");
     const odd = form.watch("odd");
@@ -96,7 +137,8 @@ const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId }: UpsertBetSheetProps) => 
         try {
             const profit = calculateProfit(data.stake, data.odd, data.result);
 
-            await addBet({
+            await upsertBet({
+                id: data.id,
                 sheetId,
                 date: data.date,
                 competition: data.competition,
@@ -110,14 +152,21 @@ const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId }: UpsertBetSheetProps) => 
                 profit
             });
 
-            toast.success("Aposta adicionada com sucesso!")
-            setIsOpen(false)
-            form.reset()
+            toast.success(
+                data.id
+                    ? "Aposta atualizada com sucesso!"
+                    : "Aposta adicionada com sucesso!"
+            );
+
+            setIsOpen(false);
+            form.reset();
         } catch (error) {
-            console.error(error)
-            toast.error("Erro ao adicionar aposta")
+            console.error(error);
+            toast.error("Erro ao salvar aposta");
         }
     }
+
+    const isEditing = !!defaultValues?.id;
 
     return (
         <Sheet open={isOpen} onOpenChange={(open) => {
@@ -128,9 +177,13 @@ const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId }: UpsertBetSheetProps) => 
         }}>
             <SheetContent className="overflow-y-auto">
                 <SheetHeader>
-                    <SheetTitle>Adicionar aposta</SheetTitle>
+                    <SheetTitle>
+                        {isEditing ? "Editar aposta" : "Adicionar aposta"}
+                    </SheetTitle>
                     <SheetDescription>
-                        Preencha as informações abaixo para adicionar uma nova aposta à planilha.
+                        {isEditing
+                            ? "Atualize as informações da aposta."
+                            : "Preencha as informações abaixo para adicionar uma nova aposta à planilha."}
                     </SheetDescription>
                 </SheetHeader>
                 <Form {...form}>
@@ -347,7 +400,7 @@ const UpsertBetSheet = ({ isOpen, setIsOpen, sheetId }: UpsertBetSheetProps) => 
                                 {form.formState.isSubmitting && (
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                 )}
-                                Adicionar
+                                {isEditing ? "Salvar alterações" : "Adicionar"}
                             </Button>
                         </SheetFooter>
                     </form>

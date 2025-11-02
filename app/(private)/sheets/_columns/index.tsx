@@ -3,8 +3,11 @@
 import { Bet } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import BetResultBadge from "../_components/bet-result-badge";
-import { PencilIcon, TrashIcon, TrendingUp, TrendingDown } from "lucide-react";
+import { TrashIcon, TrendingUp, TrendingDown } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
+import { TooltipProvider } from "@radix-ui/react-tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/app/_components/ui/tooltip";
+import EditBetButton from "../_components/edit-bet-button";
 
 export const sheetColumns: ColumnDef<Bet>[] = [
 	{
@@ -94,23 +97,26 @@ export const sheetColumns: ColumnDef<Bet>[] = [
 	{
 		accessorKey: "actions",
 		header: "",
-		cell: () => {
+		cell: ({ row: { original: bet } }) => {
 			return (
 				<div className="flex gap-1">
-					<Button
-						variant="ghost"
-						size="icon"
-						className="h-8 w-8 text-muted-foreground"
-					>
-						<PencilIcon className="h-4 w-4" />
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon"
-						className="h-8 w-8 text-muted-foreground"
-					>
-						<TrashIcon className="h-4 w-4" />
-					</Button>
+					<EditBetButton bet={bet} />
+					<TooltipProvider delayDuration={300}>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon"
+									className="h-8 w-8 text-muted-foreground"
+								>
+									<TrashIcon className="h-4 w-4" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>
+								<p>Excluir aposta</p>
+							</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
 				</div>
 			);
 		},

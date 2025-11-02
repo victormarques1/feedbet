@@ -28,7 +28,11 @@ const SheetDetailsPage = async ({ params }: SheetDetailsPageProps) => {
             id: params.id
         },
         include: {
-            bets: true
+            bets: {
+                orderBy: {
+                    date: 'asc'
+                }
+            }
         }
     });
 
