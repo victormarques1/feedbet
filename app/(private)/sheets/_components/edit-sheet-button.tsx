@@ -3,20 +3,33 @@
 import { Button } from "@/app/_components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/app/_components/ui/tooltip";
 import { Pencil } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import UpsertSheetDialog from "./upsert-sheet-dialog";
 import { Sheet } from "@prisma/client";
 
 interface EditSheetButtonProps {
     sheet: Sheet;
+    onOpenChange?: (isOpen: boolean) => void;
 }
 
-const EditSheetButton = ({ sheet }: EditSheetButtonProps) => {
+const EditSheetButton = ({ sheet, onOpenChange }: EditSheetButtonProps) => {
     const [dialogIsOpen, setDialogIsOpen] = useState(false)
+
+    useEffect(() => {
+        if (dialogIsOpen) {
+            onOpenChange?.(true);
+        } else {
+            const timeout = setTimeout(() => {
+                onOpenChange?.(false);
+            }, 100);
+            
+            return () => clearTimeout(timeout);
+        }
+    }, [dialogIsOpen, onOpenChange]);
 
     return (
         <>
-            <TooltipProvider delayDuration={200}>
+            <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button
@@ -27,6 +40,9 @@ const EditSheetButton = ({ sheet }: EditSheetButtonProps) => {
                                 e.preventDefault()
                                 e.stopPropagation()
                                 setDialogIsOpen(true)
+                            }}
+                            onMouseDown={(e) => {
+                                e.stopPropagation()
                             }}
                         >
                             <Pencil className="h-4 w-4" />

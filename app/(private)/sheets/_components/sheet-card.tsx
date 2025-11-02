@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app
 import { Badge } from "@/app/_components/ui/badge";
 import { Calendar, TrendingUp, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useTransition, useState } from "react";
 import { Sheet } from "@prisma/client";
 import { getBadgeVariant, getHoverBorderColor, translateMonth, translateSport } from "@/app/_lib/utils";
 import EditSheetButton from "./edit-sheet-button";
@@ -20,9 +20,19 @@ interface SheetCardProps {
 const SheetCard = ({ sheet }: SheetCardProps) => {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     const handleNavigation = (e: React.MouseEvent) => {
-        if ((e.target as HTMLElement).closest('button')) {
+        if (isDialogOpen) {
+            return;
+        }
+
+        const target = e.target as HTMLElement;
+        if (
+            target.closest('button') || 
+            target.closest('[role="dialog"]') ||
+            target.closest('[data-radix-portal]')
+        ) {
             return;
         }
 
@@ -33,7 +43,7 @@ const SheetCard = ({ sheet }: SheetCardProps) => {
 
     return (
         <Card
-            className={`${getHoverBorderColor(sheet.sport)} transition-colors h-full group relative cursor-pointer`}
+            className={`${getHoverBorderColor(sheet.sport)} transition-colors h-full group relative cursor-pointer hover:bg-muted/20`}
             onClick={handleNavigation}
         >
             {isPending && (
@@ -45,7 +55,7 @@ const SheetCard = ({ sheet }: SheetCardProps) => {
             <CardHeader>
                 <div className="flex items-start justify-between">
                     <div className="space-y-1 flex-1">
-                        <CardTitle className="text-xl hover:text-primary transition-colors">
+                        <CardTitle className="text-xl transition-colors">
                             {sheet.name}
                         </CardTitle>
                         <CardDescription className="flex items-center gap-2">
@@ -57,7 +67,10 @@ const SheetCard = ({ sheet }: SheetCardProps) => {
                         <Badge variant={getBadgeVariant(sheet.sport)}>
                             {translateSport(sheet.sport)}
                         </Badge>
-                        <EditSheetButton sheet={sheet} />
+                        <EditSheetButton 
+                            sheet={sheet} 
+                            onOpenChange={setIsDialogOpen}
+                        />
                     </div>
                 </div>
             </CardHeader>

@@ -31,7 +31,7 @@ const formSchema = z.object({
         message: "O nome é obrigatório.",
     }),
     sport: z.enum(SheetSport, {
-        error: "Selecione um esporte válido." 
+        error: "Selecione um esporte válido."
     }),
     month: z.enum(SheetMonth, {
         error: "Selecione um mês válido."
@@ -50,7 +50,6 @@ const UpsertSheetDialog = ({ isOpen, setIsOpen, defaultValues }: UpsertSheetDial
         },
     });
 
-    // Atualiza o formulário quando defaultValues mudar
     useEffect(() => {
         if (defaultValues) {
             form.reset(defaultValues);
@@ -78,13 +77,17 @@ const UpsertSheetDialog = ({ isOpen, setIsOpen, defaultValues }: UpsertSheetDial
     const isEditing = !!defaultValues?.id;
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => {
-            setIsOpen(open);
-            if (!open) {
-                form.reset();
-            }
-        }}>
-            <DialogContent>
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+                setIsOpen(open);
+                if (!open) {
+                    form.reset();
+                }
+            }}
+            modal={true}
+        >
+            <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>
                         {isEditing ? "Editar planilha" : "Criar planilha"}
