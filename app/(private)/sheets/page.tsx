@@ -8,6 +8,7 @@ import { Badge } from "@/app/_components/ui/badge";
 import { Calendar, TrendingUp } from "lucide-react";
 import { getBadgeVariant, getHoverBorderColor, translateMonth, translateSport } from "@/app/_lib/utils";
 import Link from "next/link";
+import EditSheetButton from "./_components/edit-sheet-button";
 
 const SheetsPage = async () => {
     const session = await getServerSession(authOptions);
@@ -42,25 +43,31 @@ const SheetsPage = async () => {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {sheets.map(sheet => (
-                        <Link key={sheet.id} href={`/sheets/${sheet.id}`}>
-                            <Card
-                                className={`${getHoverBorderColor(sheet.sport)} transition-colors cursor-pointer h-full`}
-                            >
-                                <CardHeader>
-                                    <div className="flex items-start justify-between">
-                                        <div className="space-y-1">
-                                            <CardTitle className="text-xl">{sheet.name}</CardTitle>
-                                            <CardDescription className="flex items-center gap-2">
-                                                <Calendar className="h-3 w-3" />
-                                                {translateMonth(sheet.month)}
-                                            </CardDescription>
-                                        </div>
-                                        <Badge variant={getBadgeVariant(sheet.sport)} className="capitalize">
+                        <Card
+                            key={sheet.id}
+                            className={`${getHoverBorderColor(sheet.sport)} transition-colors h-full group`}
+                        >
+                            <CardHeader>
+                                <div className="flex items-start justify-between">
+                                    <Link href={`/sheets/${sheet.id}`} className="space-y-1 flex-1 cursor-pointer">
+                                        <CardTitle className="text-xl">
+                                            {sheet.name}
+                                        </CardTitle>
+                                        <CardDescription className="flex items-center gap-2">
+                                            <Calendar className="h-3 w-3" />
+                                            {translateMonth(sheet.month)}
+                                        </CardDescription>
+                                    </Link>
+                                    <div className="flex items-center gap-2">
+                                        <Badge variant={getBadgeVariant(sheet.sport)}>
                                             {translateSport(sheet.sport)}
                                         </Badge>
+                                        <EditSheetButton sheet={sheet} />
                                     </div>
-                                </CardHeader>
-                                <CardContent>
+                                </div>
+                            </CardHeader>
+                            <Link href={`/sheets/${sheet.id}`}>
+                                <CardContent className="cursor-pointer">
                                     <div className="flex items-center justify-between text-sm">
                                         <span className="text-muted-foreground">Total de apostas</span>
                                         <span className="font-semibold flex items-center gap-1">
@@ -69,8 +76,8 @@ const SheetsPage = async () => {
                                         </span>
                                     </div>
                                 </CardContent>
-                            </Card>
-                        </Link>
+                            </Link>
+                        </Card>
                     ))}
                 </div>
             )}
