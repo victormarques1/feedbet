@@ -10,6 +10,7 @@ const config: Config = {
   theme: {
   	extend: {
   		colors: {
+			darkGreen: "#161716",
 			danger: "#F6352E",
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
